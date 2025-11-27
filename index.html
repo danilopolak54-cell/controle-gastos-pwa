@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Controle de Gastos</title>
+  <link rel="manifest" href="manifest.json">
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('service-worker.js');
+    }
+  </script>
+</head>
+<body>
+  <h1>Controle de Gastos</h1>
+  <div id="app">
+    <h2>Login</h2>
+    <input id="loginUser" placeholder="Usuário"><br><br>
+    <input id="loginPass" type="password" placeholder="Senha"><br><br>
+    <button onclick="login()">Entrar</button>
+
+    <h2>Cadastrar</h2>
+    <input id="regUser" placeholder="Usuário"><br><br>
+    <input id="regPass" type="password" placeholder="Senha"><br><br>
+    <button onclick="register()">Cadastrar</button>
+
+    <hr>
+
+    <h2>Registrar Gasto</h2>
+    <input id="desc" placeholder="Descrição"><br><br>
+    <input id="valor" type="number" placeholder="Valor"><br><br>
+    <button onclick="addGasto()">Adicionar</button>
+
+    <h2>Gastos</h2>
+    <ul id="lista"></ul>
+  </div>
+
+<script>
+  function register() {
+    const u = regUser.value;
+    const p = regPass.value;
+    localStorage.setItem("user_"+u, p);
+    alert("Usuário cadastrado!");
+  }
+
+  function login() {
+    const u = loginUser.value;
+    const p = loginPass.value;
+    const stored = localStorage.getItem("user_"+u);
+    if (stored === p) {
+      localStorage.setItem("logged", u);
+      alert("Login ok!");
+    } else {
+      alert("Usuário ou senha inválidos");
+    }
+  }
+
+  function addGasto() {
+    const user = localStorage.getItem("logged");
+    if (!user) return alert("Faça login!");
+
+    const item = {desc: desc.value, valor: valor.value};
+    const gastos = JSON.parse(localStorage.getItem("gastos_"+user) || "[]");
+    gastos.push(item);
+    localStorage.setItem("gastos_"+user, JSON.stringify(gastos));
+    render();
+  }
+
+  function render() {
+    const user = localStorage.getItem("logged");
+    if (!user) return;
+    const gastos = JSON.parse(localStorage.getItem("gastos_"+user) || "[]");
+    lista.innerHTML = gastos.map(g=>"<li>"+g.desc+" - R$ "+g.valor+"</li>").join("");
+  }
+
+  render();
+</script>
+</body>
+</html>
